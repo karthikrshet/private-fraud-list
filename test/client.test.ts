@@ -18,3 +18,15 @@ test('one report lists an account, two companies confirm it', async () => {
   assert.equal(result!.confirmed, true);
   assert.deepEqual(result!.reports.map(({ member, reason }) => `${member} ${reason}`).sort(), ['acme-bank money_mule', 'blue-wallet purchase_scam']);
 });
+
+test('one company cannot confirm its own report', async () => {
+  const { acme, city, clock } = testNetwork();
+  for (let i = 0; i < 5; i++) {
+    clock.now += 1;
+    await acme.report(mule, details);
+  }
+  await city.refresh();
+  const [result] = await city.check([mule]);
+  assert.equal(result!.confirmed, false);
+  assert.equal(result!.reports.length, 1);
+});
