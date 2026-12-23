@@ -37,3 +37,9 @@
 - **An operator that hides or brings back reports.** Compare editions between members if this matters to you.
 - **Members who share what they learn.** Someone who checks an account may tell others about the result.
 - **Transport encryption.** Run the servers behind HTTPS. Requests are signed but not encrypted.
+
+## Assumptions
+
+- The network description reaches members over a trusted channel.
+- Curve operations and the OPRF come from [`@noble/curves`](https://github.com/paulmillr/noble-curves). Signatures, HKDF and AES-GCM come from Node.js.
+- JavaScript cannot guarantee constant-time code. Run key holders on machines that others do not share.
