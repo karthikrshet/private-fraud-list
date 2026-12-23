@@ -68,3 +68,8 @@ function readShare(dealing: Dealing, index: number): bigint {
   }
   return share;
 }
+
+/** Send this over a private channel. The commitments are public anyway. */
+export function dealingFor(dealing: Dealing, index: number): Dealing {
+  return { ...dealing, shares: { [index]: dealing.shares[index]! } };
+}
