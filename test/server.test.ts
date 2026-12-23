@@ -28,3 +28,14 @@ test('companies report and check over HTTP', async () => {
   const results = await blue!.check([{ kind: 'upi', value: 'Quick.Refund@okbank' }, { kind: 'upi', value: 'asha@okbank' }]);
   assert.deepEqual(results.map(({ confirmed }) => confirmed), [true, false]);
 });
+
+test('unsigned requests and unknown paths are refused', async () => {
+  const post = (url: string, headers = {}, body = '{}') => fetch(url, { method: 'POST', body, headers }).then(({ status }) => status);
+  const [holder] = network.holders;
+  assert.equal(await post(`${holder!.url}/evaluate`), 401);
+  assert.equal(await post(`${holder!.url}/constructor`), 404);
+  assert.equal((await fetch(`${network.list.url}/list`)).status, 404);
+  const headers = signRequest(base.authors[0]!, 'holder-1', '/evaluate', '{');
+  assert.equal(await post(`${holder!.url}/evaluate`, headers, '{'), 400);
+  assert.equal(await post(`${holder!.url}/evaluate`, headers, 'x'.repeat(20_000)), 400);
+});
