@@ -47,3 +47,14 @@ export function holderServer(network: Network, index: number, holder: Holder): S
     '/evaluate': (member, body) => holder.evaluate(member, JSON.parse(body) as EvaluationRequest),
   });
 }
+
+export function listServer(network: Network, operator: ListOperator): Server {
+  return serve(network, 'list', {
+    '/list': () => operator.publish(),
+    '/report': (member, body) => {
+      const report = JSON.parse(body) as Report;
+      if (report.member !== member) throw new FraudListError('NOT_AUTHENTIC', 'Members can only report for themselves');
+      operator.add(report);
+    },
+  });
+}
