@@ -29,3 +29,14 @@ Hashing the accounts does not help. There are few enough phone and account numbe
 3. **Match.** Your computer removes the random number, gets a tag and a key, finds the tag in the list you already downloaded, and opens the report.
 
 Reporting works the same way, so the operator stores tags and locked boxes and cannot read either.
+
+## Who learns what
+
+| | The account | That it was checked | The result |
+| --- | --- | --- | --- |
+| You | Yes | Yes | Yes |
+| Key holders | No | That you asked something, and how often | No |
+| List operator | No | No, you download the whole list | No |
+| Other companies | No | No | No |
+
+The operator does see which member reported and when.
