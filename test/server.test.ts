@@ -53,3 +53,10 @@ test('requests cannot be replayed, redirected, changed or delayed', async () => 
   now += 61_000;
   await rejects('NOT_AUTHENTIC', () => check(signRequest(base.authors[0]!, 'holder-1', '/evaluate', 'body', now - 61_000), '/evaluate', 'body'));
 });
+
+test('a member cannot submit a report signed by another member', async () => {
+  const [acme, blue] = base.authors;
+  const { createReport } = await import('../src/report.ts');
+  const report = createReport({ tag: Buffer.alloc(16, 1).toString('base64url'), key: new Uint8Array(32) }, { reason: 'other', month: '2026-12' }, acme!);
+  await rejects('NOT_AUTHENTIC', () => httpTransport(network, blue!).submit(report));
+});
