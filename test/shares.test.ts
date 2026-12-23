@@ -18,3 +18,23 @@ test('every pair and all three holders agree', () => {
   const results = [[a, b], [a, c], [b, c], [c, a], [a, b, c]].map((group) => Buffer.from(combinePoints(group)).toString('hex'));
   assert.equal(new Set(results).size, 1);
 });
+
+test('the result equals RFC 9497 with one undivided key', () => {
+  const keys = createKeys();
+  const secret = [1, 2].reduce((sum, i) => {
+    const other = BigInt(i === 1 ? 2 : 1);
+    const weight = Fn.mul(other, Fn.inv(Fn.sub(other, BigInt(i))));
+    return Fn.add(sum, Fn.mul(weight, Fn.fromBytes(read(keys[i - 1]!.secretKey))));
+  }, 0n);
+  const input = new TextEncoder().encode('iban:GB82WEST12345698765432');
+  const { voprf, oprf } = ristretto255_oprf;
+  const { blind, blinded } = voprf.blind(input);
+  const publicKey = Point.BASE.multiply(secret).toBytes();
+  const single = voprf.blindEvaluate(Fn.toBytes(secret), publicKey, blinded);
+  const parts = keys.slice(1).map(({ index, secretKey, publicKey: pk }) =>
+    ({ index, point: voprf.blindEvaluate(read(secretKey), read(pk), blinded).evaluated }));
+  assert.deepEqual(
+    oprf.finalize(input, blind, combinePoints(parts)),
+    voprf.finalize(input, blind, single.evaluated, blinded, publicKey, single.proof),
+  );
+});
