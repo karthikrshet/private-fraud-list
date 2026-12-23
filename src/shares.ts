@@ -1,0 +1,46 @@
+import { ristretto255 } from '@noble/curves/ed25519.js';
+import { randomBytes } from 'node:crypto';
+import { FraudListError } from './errors.ts';
+import { fromText, toText } from './bytes.ts';
+
+const { Point } = ristretto255;
+const { Fn } = Point;
+
+/** What one holder sends to all others when the network is created. */
+export interface Dealing {
+  readonly from: number;
+  /** Public commitments, the same for everyone. */
+  readonly commitments: readonly string[];
+  /** Secret share per holder. Send each one privately to its holder only. */
+  readonly shares: Readonly<Record<number, string>>;
+}
+
+const randomScalar = (): bigint => {
+  for (;;) {
+    const bytes = randomBytes(32);
+    bytes[31]! &= 0x1f;
+    const value = Buffer.from(bytes).reverse().toString('hex');
+    const scalar = BigInt(`0x${value}`);
+    if (scalar > 0n && scalar < Fn.ORDER) return scalar;
+  }
+};
+
+/**
+ * Everyone picks a random polynomial. The network key is the sum of all of
+ * them, so no single holder, and no setup computer, ever knows it.
+ */
+export function dealShares(from: number, threshold: number, holders: number): Dealing {
+  if (!(Number.isInteger(threshold) && Number.isInteger(holders) && threshold >= 1 && threshold <= holders && holders <= 50)) {
+    throw new FraudListError('INVALID_NETWORK', 'The threshold must be between 1 and the number of holders');
+  }
+  const coefficients = Array.from({ length: threshold }, randomScalar);
+  const evaluate = (x: number): bigint =>
+    coefficients.reduceRight((sum, coefficient) => Fn.add(Fn.mul(sum, BigInt(x)), coefficient), 0n);
+  return {
+    from,
+    commitments: coefficients.map((coefficient) => toText(Point.BASE.multiply(coefficient).toBytes())),
+    shares: Object.fromEntries(
+      Array.from({ length: holders }, (_, i) => [i + 1, toText(Fn.toBytes(evaluate(i + 1)))]),
+    ),
+  };
+}
