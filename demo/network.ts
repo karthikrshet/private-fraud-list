@@ -22,3 +22,26 @@ const quota = { perDay: 200, burst: 200 };
 const honest = keys.map((key) => createHolder(key, createQuota(quota)));
 const liars = keysFrom(deal()).map((key) => createHolder(key, createQuota(quota)));
 const operator = createListOperator({ network, key: listKey });
+
+export type Mode = 'working' | 'offline' | 'lying';
+export const modes: Mode[] = ['working', 'working', 'working'];
+/** The last value each key holder received. */
+export const received: string[] = ['', '', ''];
+
+function transportFor(member: string): Transport {
+  return {
+    async evaluate(index, request) {
+      if (modes[index - 1] === 'offline') {
+        received[index - 1] = '';
+        throw new Error('offline');
+      }
+      received[index - 1] = request.blinded[0] ?? '';
+      const holder = modes[index - 1] === 'lying' ? liars[index - 1]! : honest[index - 1]!;
+      return holder.evaluate(member, request);
+    },
+    download: async () => operator.publish(),
+    submit: async (report) => operator.add(report),
+  };
+}
+
+export const seenByOperator = (): FraudList['reports'] => operator.publish().reports;
