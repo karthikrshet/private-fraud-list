@@ -28,3 +28,12 @@
 | Plant a wrong share during setup | Shares are checked against public commitments | `src/shares.ts` |
 | Learn from sizes or order | Reports have one size and are sorted by tag | `src/report.ts`, `src/list.ts` |
 | Forge, move or replay reports | Signatures, bound encryption, newest entry wins | `src/report.ts`, `src/list.ts` |
+
+## Not covered
+
+- **Enough key holders working together.** They can rebuild the key and test every phone number. Choose holders that would not cooperate.
+- **Metadata.** A key holder sees who asks, when and how often. The operator sees who reports and when.
+- **False reports.** Signatures show who made them, not whether they are true. Members need rules, and people who are listed need a way to object.
+- **An operator that hides or brings back reports.** Compare editions between members if this matters to you.
+- **Members who share what they learn.** Someone who checks an account may tell others about the result.
+- **Transport encryption.** Run the servers behind HTTPS. Requests are signed but not encrypted.
