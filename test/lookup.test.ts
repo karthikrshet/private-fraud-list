@@ -41,3 +41,8 @@ test('reordered, copied or damaged answers are refused', async () => {
   ];
   for (const answer of bad) await rejects('NOT_ENOUGH_HOLDERS', () => unblind(blinded, [one, answer as EvaluationAnswer], network));
 });
+
+test('empty and oversized batches are refused', async () => {
+  await rejects('INVALID_REQUEST', () => blindIdentifiers([]));
+  await rejects('INVALID_REQUEST', () => blindIdentifiers(Array(101).fill(iban)));
+});
