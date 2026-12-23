@@ -93,3 +93,14 @@ The key is created together by all holders. No holder, and no setup computer, ev
 | A signed request is replayed or sent to another server | Requests carry a time, a nonce and the name of the server |
 
 Each row has at least one test in [test/](test).
+
+## Speed
+
+Measured on a small two-core cloud machine:
+
+| | Your computer | Each key holder |
+| --- | --- | --- |
+| One account | 15 ms | 5 ms |
+| 100 accounts in one request | 0.7 s | 0.15 s |
+
+A list with 20,000 reports is 6.5 MB and takes 2.6 seconds to verify after download.
