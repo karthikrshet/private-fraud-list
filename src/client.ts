@@ -12,3 +12,19 @@ export interface Transport {
   download(): Promise<FraudList>;
   submit(report: Report): Promise<void>;
 }
+
+export interface CheckResult {
+  readonly listed: boolean;
+  /** Enough different companies reported it. One alone could be wrong. */
+  readonly confirmed: boolean;
+  readonly reports: ReadonlyArray<ReportDetails & { readonly member: string; readonly at: number }>;
+}
+
+export interface ClientOptions {
+  network: Network;
+  author: Author;
+  transport: Transport;
+  /** Companies that must agree before an entry counts as confirmed. Default 2. */
+  minReports?: number;
+  now?: () => number;
+}
