@@ -53,3 +53,12 @@ test('members notice invented and changed reports', async () => {
   lenient.add(createReport(secret, details, fake, now));
   await rejects('NOT_AUTHENTIC', () => verifyList(lenient.publish(), network, { now }));
 });
+
+test('old editions and stale lists are refused', async () => {
+  const { network, operator, clock: { now } } = testNetwork();
+  const first = operator.publish();
+  const second = operator.publish();
+  verifyList(second, network, { now, lastEdition: 1 });
+  await rejects('OLD_LIST', () => verifyList(first, network, { now, lastEdition: 2 }));
+  await rejects('STALE_LIST', () => verifyList(second, network, { now: now + 49 * HOUR }));
+});
