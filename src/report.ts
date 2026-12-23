@@ -39,3 +39,17 @@ function closeBox(details: ReportDetails, { tag, key }: EntrySecret, member: str
   const cipher = createCipheriv('aes-256-gcm', key, nonce).setAAD(context(tag, member));
   return toText(Buffer.concat([nonce, cipher.update(plain), cipher.final(), cipher.getAuthTag()]));
 }
+
+export function openBox(report: Report, key: Uint8Array): ReportDetails {
+  const bytes = Buffer.from(report.box, 'base64url');
+  try {
+    if (bytes.length !== 12 + BOX_SIZE + 16) throw new Error('Wrong size');
+    const decipher = createDecipheriv('aes-256-gcm', key, bytes.subarray(0, 12), { authTagLength: 16 });
+    decipher.setAAD(context(report.tag, report.member)).setAuthTag(bytes.subarray(-16));
+    const plain = Buffer.concat([decipher.update(bytes.subarray(12, -16)), decipher.final()]).toString();
+    const [reason, month] = JSON.parse(plain) as [Reason, string];
+    return { reason, month };
+  } catch {
+    throw new FraudListError('NOT_AUTHENTIC', 'A report could not be opened');
+  }
+}
