@@ -77,3 +77,16 @@ test('checks work while one of three holders is offline, not two', async () => {
   assert.equal((await withOffline([1]).check([mule]))[0]!.listed, true);
   await rejects('NOT_ENOUGH_HOLDERS', () => withOffline([1, 2]).check([mule]));
 });
+
+test('a holder that lies is named and does not change the result', async () => {
+  const { acme, network, authors, transportFor, clock } = testNetwork();
+  const liar = testNetwork().holders[0]!;
+  await acme.report(mule, details);
+  const transport = transportFor('city-pay');
+  const client = createClient({
+    network, author: authors[2]!, now: () => clock.now,
+    transport: { ...transport, evaluate: async (index, request) => (index === 1 ? liar.evaluate('x', request) : transport.evaluate(index, request)) },
+  });
+  assert.equal((await client.check([mule]))[0]!.listed, true);
+  assert.deepEqual(client.misbehavingHolders, [1]);
+});
