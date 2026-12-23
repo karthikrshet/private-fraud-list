@@ -19,3 +19,17 @@ section { padding: 48px 56px; }
 h1, h2 { font-size: 38px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; margin-bottom: 12px; }
 h3 { font-size: 19px; font-weight: 700; margin-top: 24px; }
 .lead { max-width: 40ch; margin-bottom: 26px; }
+
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+input {
+  width: 100%; font: 400 21px/1.3 "DM Mono", ui-monospace, monospace; color: var(--ink);
+  padding: 14px 16px; background: var(--white); border: 2px solid var(--ink); border-radius: 4px;
+}
+button { font: inherit; font-weight: 600; color: inherit; cursor: pointer; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.actions button { min-height: 48px; padding: 0 16px; background: none; border: 2px solid var(--ink); border-radius: 4px; }
+.actions button:hover:enabled { background: var(--white); }
+.actions .primary { background: var(--ink); color: var(--white); }
+.actions .primary:hover:enabled { background: var(--night-2); }
+button:disabled { opacity: 0.55; cursor: default; }
+:focus-visible { outline: 3px solid var(--alert); outline-offset: 2px; }
