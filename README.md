@@ -51,3 +51,20 @@ npm run demo
 ```
 
 Open http://localhost:4243. Check an account, then switch a key holder to "offline" or "lying" and check again.
+
+## Check and report accounts
+
+```ts
+import { createClient, httpTransport } from 'private-fraud-list';
+
+const client = createClient({ network, author, transport: httpTransport(network, author) });
+
+await client.refresh();
+const [result] = await client.check([{ kind: 'iban', value: 'GB82 WEST 1234 5698 7654 32' }]);
+
+if (result.confirmed) holdForReview(result.reports);
+
+await client.report({ kind: 'upi', value: 'quick.refund@okbank' }, { reason: 'purchase_scam', month: '2026-12' });
+```
+
+`confirmed` means that at least two different companies reported the account. Treat a match as a reason to look closer, never as proof. Real people can end up on such lists by mistake, and they need a way to object. `withdraw` takes a report back.
