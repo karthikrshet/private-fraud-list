@@ -35,3 +35,21 @@ test('malformed and future reports are refused', async () => {
     await rejects('INVALID_REQUEST', () => operator.add({ ...report, ...change } as never));
   }
 });
+
+test('members notice invented and changed reports', async () => {
+  const { network, listKey, operator, authors: [acme], clock: { now } } = testNetwork();
+  operator.add(createReport(secret, details, acme!, now));
+  const list = operator.publish();
+  verifyList(list, network, { now });
+  await rejects('NOT_AUTHENTIC', () => verifyList({ ...list, reports: [] }, network, { now }));
+  await rejects('NOT_AUTHENTIC', () => verifyList({ ...list, edition: 99 }, network, { now }));
+
+  // The operator signs with its real key, but cannot sign for acme-bank.
+  const fake = { id: 'acme-bank', key: generateKeyPairSync('ed25519').privateKey };
+  const lenient = createListOperator({
+    network: { ...network, members: [{ id: 'acme-bank', publicKey: publicKeyText(fake.key) }] },
+    key: listKey, now: () => now,
+  });
+  lenient.add(createReport(secret, details, fake, now));
+  await rejects('NOT_AUTHENTIC', () => verifyList(lenient.publish(), network, { now }));
+});
