@@ -114,3 +114,16 @@ A list with 20,000 reports is 6.5 MB and takes 2.6 seconds to verify after downl
 - Sharing fraud data is regulated in most countries, even in this form. Get legal advice first.
 
 Read the [threat model](docs/THREAT_MODEL.md) and the [protocol](docs/PROTOCOL.md).
+
+## Development
+
+```bash
+npm run typecheck
+npm test
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE), by [Karthik Rajesh Shet](https://github.com/karthikrshet).
