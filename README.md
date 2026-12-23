@@ -68,3 +68,13 @@ await client.report({ kind: 'upi', value: 'quick.refund@okbank' }, { reason: 'pu
 ```
 
 `confirmed` means that at least two different companies reported the account. Treat a match as a reason to look closer, never as proof. Real people can end up on such lists by mistake, and they need a way to object. `withdraw` takes a report back.
+
+## Run a network
+
+[examples/local-network.ts](examples/local-network.ts) creates a complete network on your computer: three key holders, a list server and two companies.
+
+```bash
+node examples/local-network.ts
+```
+
+The key is created together by all holders. No holder, and no setup computer, ever has the whole key, and every member can check with `holderPublicKeys` that the published keys belong together. The holders should be independent organisations: the privacy of the list depends on fewer than two of them working together against it.
