@@ -43,3 +43,18 @@ export interface EvaluationAnswer {
 }
 
 export const toRequest = ({ items }: Blinded): EvaluationRequest => ({ blinded: items.map(({ blinded }) => toText(blinded)) });
+
+function readAnswer({ items }: Blinded, answer: EvaluationAnswer, network: Network): Uint8Array[] {
+  const holder = network.holders.find(({ index }) => index === answer?.index);
+  if (!holder || answer.evaluated?.length !== items.length) {
+    throw new FraudListError('NOT_AUTHENTIC', 'The answer does not fit the request');
+  }
+  const evaluated = answer.evaluated.map((text) => fromText(text, 32));
+  // Throws unless the proof is valid for this holder's public key.
+  voprf.finalizeBatch(
+    items.map((item, i) => ({ ...item, evaluated: evaluated[i]! })),
+    fromText(holder.publicKey, 32),
+    fromText(answer.proof, 64),
+  );
+  return evaluated;
+}
