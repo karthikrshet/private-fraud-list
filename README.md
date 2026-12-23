@@ -40,3 +40,14 @@ Reporting works the same way, so the operator stores tags and locked boxes and c
 | Other companies | No | No | No |
 
 The operator does see which member reported and when.
+
+## Quick start
+
+```bash
+git clone https://github.com/karthikrshet/private-fraud-list.git
+cd private-fraud-list
+npm install
+npm run demo
+```
+
+Open http://localhost:4243. Check an account, then switch a key holder to "offline" or "lying" and check again.
