@@ -69,3 +69,6 @@ export function createWithdrawal(secret: Pick<EntrySecret, 'tag'>, author: Autho
   const body = { tag: secret.tag, member: author.id, at, action: 'withdraw' as const, box: '' };
   return { ...body, signature: signBytes(signedBytes(body), author.key) };
 }
+
+export const isGenuine = (report: Report, publicKey: string): boolean =>
+  isSigned(signedBytes(report), report.signature, publicKey);
