@@ -15,3 +15,16 @@ test('invalid points, the neutral point and odd shapes are refused', async () =>
     await rejects('INVALID_REQUEST', () => holder.evaluate('a', { blinded } as never));
   }
 });
+
+test('guessing stops at the quota and resumes slowly', async () => {
+  let now = 0;
+  const limited = createHolder(key, createQuota({ perDay: 24, burst: 10, now: () => now }));
+  const ask = (member: string, count: number) =>
+    limited.evaluate(member, toRequest(blindIdentifiers(Array.from({ length: count }, (_, i) => phone(i)))));
+  ask('guesser', 10);
+  await rejects('QUOTA_EXCEEDED', () => ask('guesser', 1));
+  ask('honest', 10);
+  now += 2 * HOUR;
+  ask('guesser', 2);
+  await rejects('QUOTA_EXCEEDED', () => ask('guesser', 1));
+});
