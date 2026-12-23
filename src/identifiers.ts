@@ -32,3 +32,18 @@ function account(country: string, bank: string, value: string): string {
   if (!/^[A-Z0-9]{3,34}$/.test(number)) return invalid('The account number is not valid');
   return `${country}/${clean(bank)}/${number}`;
 }
+
+function upi(value: string): string {
+  const text = value.trim().toLowerCase();
+  return /^[a-z0-9._-]{2,64}@[a-z][a-z0-9]{1,31}$/.test(text) ? text : invalid('This is not a UPI address');
+}
+
+function email(value: string): string {
+  const text = value.trim().normalize('NFC').toLowerCase();
+  return /^[^\s@]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(text) ? text : invalid('This is not an email address');
+}
+
+function phone(value: string): string {
+  const text = value.replace(/[ ()-]/g, '');
+  return /^\+[1-9]\d{6,14}$/.test(text) ? text : invalid('Phone numbers must start with + and the country code');
+}
