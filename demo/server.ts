@@ -9,3 +9,9 @@ function identify(text: string): Identifier {
   if (/@[^.]+$/.test(value)) return { kind: 'upi', value };
   return value.includes('@') ? { kind: 'email', value } : { kind: 'iban', value };
 }
+
+const views = () => ({
+  holders: received.map((value, i) => ({ value, mode: modes[i] })),
+  operator: seenByOperator().map(({ tag, member }) => ({ tag, member })),
+  misbehaving: city.misbehavingHolders,
+});
