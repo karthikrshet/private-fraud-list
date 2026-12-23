@@ -12,3 +12,14 @@ export function encodeFields(purpose: string, fields: ReadonlyArray<string | Uin
 }
 
 export const sha256 = (data: string | Uint8Array): Buffer => createHash('sha256').update(data).digest();
+
+export const toText = (bytes: Uint8Array): string => Buffer.from(bytes).toString('base64url');
+
+/** Decode base64url and insist on the expected length. */
+export function fromText(text: unknown, length: number): Uint8Array {
+  const bytes = typeof text === 'string' ? Buffer.from(text, 'base64url') : Buffer.alloc(0);
+  if (bytes.length !== length || bytes.toString('base64url') !== text) {
+    throw new FraudListError('INVALID_REQUEST', `Expected ${length} bytes in base64url`);
+  }
+  return new Uint8Array(bytes);
+}
