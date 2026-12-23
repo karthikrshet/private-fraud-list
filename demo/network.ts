@@ -45,3 +45,12 @@ function transportFor(member: string): Transport {
 }
 
 export const seenByOperator = (): FraudList['reports'] => operator.publish().reports;
+
+export const [acme, blue, city] = authors.map((author) =>
+  createClient({ network, author, transport: transportFor(author.id) })) as [Client, Client, Client];
+type Client = ReturnType<typeof createClient>;
+
+await acme.report({ kind: 'iban', value: 'GB82WEST12345698765432' }, { reason: 'money_mule', month: '2026-11' });
+await blue.report({ kind: 'iban', value: 'GB82WEST12345698765432' }, { reason: 'purchase_scam', month: '2026-12' });
+await acme.report({ kind: 'upi', value: 'quick.refund@okbank' }, { reason: 'purchase_scam', month: '2026-12' });
+received.fill('');
