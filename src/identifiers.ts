@@ -47,3 +47,16 @@ function phone(value: string): string {
   const text = value.replace(/[ ()-]/g, '');
   return /^\+[1-9]\d{6,14}$/.test(text) ? text : invalid('Phone numbers must start with + and the country code');
 }
+
+/** Two companies must arrive at the same text, or they will never match. */
+export function canonical(identifier: Identifier): string {
+  if (typeof identifier?.value !== 'string') return invalid('The identifier has no value');
+  switch (identifier.kind) {
+    case 'iban': return `iban:${iban(identifier.value)}`;
+    case 'account': return `account:${account(identifier.country, String(identifier.bank), identifier.value)}`;
+    case 'upi': return `upi:${upi(identifier.value)}`;
+    case 'email': return `email:${email(identifier.value)}`;
+    case 'phone': return `phone:${phone(identifier.value)}`;
+    default: return invalid('Unknown kind of identifier');
+  }
+}
