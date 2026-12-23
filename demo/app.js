@@ -28,3 +28,12 @@ function show({ holders, operator, misbehaving }) {
     return item;
   }));
 }
+
+const REASONS = { money_mule: 'money mule', purchase_scam: 'purchase scam' };
+
+function describe({ listed, confirmed, reports }) {
+  const title = confirmed ? 'Reported by two companies' : listed ? 'Reported by one company' : 'Not on the list';
+  const advice = confirmed ? 'Hold the payment and review it.' : listed ? 'Not confirmed yet. Take a closer look.' : 'Nothing known about this account.';
+  const lines = reports.map(({ member, reason, month }) => make('p', `${member}: ${REASONS[reason] ?? reason}, ${month}`));
+  $('#result').replaceChildren(make('strong', title, listed ? 'warn' : ''), make('p', advice), ...lines);
+}
