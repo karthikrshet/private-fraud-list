@@ -65,3 +65,9 @@ test('public keys can be recomputed from public data only', () => {
   const open = dealings.map(({ from, commitments }) => ({ from, commitments }));
   assert.deepEqual(holderPublicKeys(open, size), keys.map(({ publicKey }) => publicKey));
 });
+
+test('impossible thresholds are refused', async () => {
+  for (const [threshold, holders] of [[0, 3], [4, 3], [1.5, 3], [2, 51]] as const) {
+    await rejects('INVALID_NETWORK', () => dealShares(1, threshold, holders));
+  }
+});
