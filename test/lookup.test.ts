@@ -30,3 +30,14 @@ test('a holder that uses another key is caught and skipped', () => {
   assert.deepEqual(mixed.rejected, [1]);
   assert.equal(mixed.secrets[0]!.tag, honest.secrets[0]!.tag);
 });
+
+test('reordered, copied or damaged answers are refused', async () => {
+  const { network, holders } = testNetwork();
+  const blinded = blindIdentifiers([iban, { kind: 'phone', value: '+14155550123' }]);
+  const [one, two] = holders.map((holder) => holder.evaluate('acme-bank', toRequest(blinded))) as [EvaluationAnswer, EvaluationAnswer];
+  const bad: unknown[] = [
+    { ...two, evaluated: [...two.evaluated].reverse() }, { ...two, evaluated: one.evaluated }, { ...two, evaluated: two.evaluated.slice(1) },
+    { ...two, proof: one.proof }, { ...two, index: 3 }, { ...two, index: 9 }, one, null, {},
+  ];
+  for (const answer of bad) await rejects('NOT_ENOUGH_HOLDERS', () => unblind(blinded, [one, answer as EvaluationAnswer], network));
+});
