@@ -104,3 +104,13 @@ Measured on a small two-core cloud machine:
 | 100 accounts in one request | 0.7 s | 0.15 s |
 
 A list with 20,000 reports is 6.5 MB and takes 2.6 seconds to verify after download.
+
+## Limits
+
+- Version 0.1. **The protocol has not been reviewed by independent cryptographers.** It combines published building blocks (the RFC 9497 OPRF, Shamir sharing, Feldman commitments), but the combination needs a review before real use.
+- Two dishonest key holders together can test guesses without a limit.
+- The operator can hide reports or keep showing a withdrawn one. It cannot invent or read them.
+- Quotas and lists are kept in memory. Add storage before you run it for real.
+- Sharing fraud data is regulated in most countries, even in this form. Get legal advice first.
+
+Read the [threat model](docs/THREAT_MODEL.md) and the [protocol](docs/PROTOCOL.md).
