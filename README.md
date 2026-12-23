@@ -13,3 +13,9 @@ Works with IBANs, national account numbers, UPI addresses, phone numbers and ema
 [![Demo: an account is checked while the other parties see only random values](docs/images/demo.gif)](docs/demo.mp4)
 
 [Watch the full video](docs/demo.mp4). It is a recording of the demo in this repository.
+
+## The problem
+
+A fraudster who is blocked by one company moves on to the next. Companies could stop this by comparing notes, but a shared list of bank accounts is a privacy problem, and asking "is this account on your list?" reveals who your customers pay.
+
+Hashing the accounts does not help. There are few enough phone and account numbers that anyone can hash all of them and look up the results.
