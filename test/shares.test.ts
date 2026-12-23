@@ -44,3 +44,9 @@ test('one share alone gives a wrong result', () => {
   const answers = createKeys().map(({ index, secretKey }) => ({ index, point: base.multiply(Fn.fromBytes(read(secretKey))).toBytes() }));
   assert.notDeepEqual(combinePoints(answers.slice(0, 1)), combinePoints(answers.slice(0, 2)));
 });
+
+test('a wrong share is traced to its sender', async () => {
+  const dealings = deal();
+  const wrong = { ...dealings[1]!, shares: { ...dealings[1]!.shares, 1: dealings[0]!.shares[1]! } };
+  await assert.rejects(async () => combineShares(1, size, [dealings[0]!, wrong, dealings[2]!]), /Holder 2 sent a share/);
+});
