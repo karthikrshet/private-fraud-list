@@ -70,3 +70,14 @@ test('a report opens only with the key of its identifier', async () => {
   await rejects('NOT_AUTHENTIC', () => openBox(report, new Uint8Array(32)));
   await rejects('NOT_AUTHENTIC', () => openBox({ ...report, member: blue!.id }, secret.key));
 });
+
+test('all reports have the same size and are sorted by tag', () => {
+  const { operator, authors: [acme], clock: { now } } = testNetwork();
+  for (let i = 9; i > 0; i--) {
+    const tag = Buffer.alloc(16, i * 20).toString('base64url');
+    operator.add(createReport({ ...secret, tag }, { reason: i % 2 ? 'other' : 'account_takeover', month: '2026-01' }, acme!, now + i));
+  }
+  const { reports }: FraudList = operator.publish();
+  assert.equal(new Set(reports.map(({ box }) => box.length)).size, 1);
+  assert.deepEqual(reports.map(({ tag }) => tag), reports.map(({ tag }) => tag).sort());
+});
