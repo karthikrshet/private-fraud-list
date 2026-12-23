@@ -30,3 +30,16 @@ export function blindIdentifiers(identifiers: readonly Identifier[]): Blinded {
     }),
   };
 }
+
+export interface EvaluationRequest {
+  readonly blinded: readonly string[];
+}
+
+export interface EvaluationAnswer {
+  readonly index: number;
+  readonly evaluated: readonly string[];
+  /** Proves that the holder used its registered key for every item. */
+  readonly proof: string;
+}
+
+export const toRequest = ({ items }: Blinded): EvaluationRequest => ({ blinded: items.map(({ blinded }) => toText(blinded)) });
