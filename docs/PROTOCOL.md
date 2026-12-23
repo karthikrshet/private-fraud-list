@@ -17,3 +17,10 @@ The network key `k` is the sum of all `f_i(0)`. It never exists in one place. Th
 3. Holder `j` returns `k_j * B` with a proof that it used the key behind its public key. One proof covers a whole batch.
 4. The member checks the proofs and combines `t` valid answers with Lagrange weights. The result is `k * B`.
 5. It removes `r` and computes the RFC 9497 output `y`. A test checks that `y` is the same as with one undivided key.
+
+## Entries
+
+- `tag = HKDF-SHA256(y, "private-fraud-list/tag/v1")`, 16 bytes
+- `key = HKDF-SHA256(y, "private-fraud-list/box/v1")`, 32 bytes
+
+A report holds the tag, the member, the time, the action and a box. The box is AES-256-GCM over a reason and a month, padded to 64 bytes, with tag and member as associated data. The member signs everything with Ed25519.
