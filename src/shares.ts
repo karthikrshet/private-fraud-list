@@ -44,3 +44,27 @@ export function dealShares(from: number, threshold: number, holders: number): De
     ),
   };
 }
+
+function readPoint(text: string): InstanceType<typeof Point> {
+  try {
+    return Point.fromBytes(fromText(text, 32));
+  } catch {
+    throw new FraudListError('BAD_SHARE', 'A commitment is not a valid point');
+  }
+}
+
+/** The public counterpart of the share that belongs to `index`. */
+function commitmentAt(commitments: readonly string[], index: number): InstanceType<typeof Point> {
+  return commitments.map(readPoint).reduceRight(
+    (sum, point) => sum.multiplyUnsafe(BigInt(index)).add(point),
+    Point.ZERO,
+  );
+}
+
+function readShare(dealing: Dealing, index: number): bigint {
+  const share = Fn.fromBytes(fromText(dealing.shares[index], 32));
+  if (!Point.BASE.multiply(share).equals(commitmentAt(dealing.commitments, index))) {
+    throw new FraudListError('BAD_SHARE', `Holder ${dealing.from} sent a share that does not match`);
+  }
+  return share;
+}
