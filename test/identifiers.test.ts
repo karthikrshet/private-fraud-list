@@ -15,3 +15,9 @@ test('UPI, email and phone are normalised', () => {
   same({ kind: 'email', value: 'A.B@Example.com' }, { kind: 'email', value: 'a.b@example.com' });
   same({ kind: 'phone', value: '+1 (415) 555-0123' }, { kind: 'phone', value: '+14155550123' });
 });
+
+test('the same digits at another bank are another account', () => {
+  const base = { kind: 'account', country: 'US', bank: '021000021', value: '1234567' } as const;
+  const list: Identifier[] = [base, { ...base, bank: '011401533' }, { ...base, country: 'CA' }, { kind: 'phone', value: '+1234567' }];
+  assert.equal(new Set(list.map(canonical)).size, list.length);
+});
