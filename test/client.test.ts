@@ -59,3 +59,21 @@ test('no identifier, reason or match ever leaves the company', async () => {
   assert.equal(new Set(lookups).size, 2, 'the report and the check use unrelated values');
   assert.ok(!lookups.includes(seen.reports[0]!.tag));
 });
+
+test('checks work while one of three holders is offline, not two', async () => {
+  const { acme, city, network, authors, transportFor, clock } = testNetwork();
+  await acme.report(mule, details);
+  await city.refresh();
+  const withOffline = (offline: number[]) => {
+    const transport = transportFor('city-pay');
+    return createClient({
+      network, author: authors[2]!, now: () => clock.now,
+      transport: { ...transport, evaluate: async (index, request) => {
+        if (offline.includes(index)) throw new Error('offline');
+        return transport.evaluate(index, request);
+      } },
+    });
+  };
+  assert.equal((await withOffline([1]).check([mule]))[0]!.listed, true);
+  await rejects('NOT_ENOUGH_HOLDERS', () => withOffline([1, 2]).check([mule]));
+});
