@@ -9,3 +9,7 @@ Companies share the accounts that fraudsters use, and check new accounts against
 ![Node 22.18+](https://img.shields.io/badge/node-22.18%2B-339933.svg)
 
 Works with IBANs, national account numbers, UPI addresses, phone numbers and email addresses.
+
+[![Demo: an account is checked while the other parties see only random values](docs/images/demo.gif)](docs/demo.mp4)
+
+[Watch the full video](docs/demo.mp4). It is a recording of the demo in this repository.
