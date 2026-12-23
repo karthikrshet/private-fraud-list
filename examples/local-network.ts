@@ -14,3 +14,25 @@ const dealings = [1, 2, 3].map((index) => dealShares(index, size.threshold, size
 const inbox = (index: number) => dealings.map((dealing) => dealingFor(dealing, index));
 // 3. It combines what it received. Nobody ever has the whole key.
 const holderKeys = [1, 2, 3].map((index) => combineShares(index, size, inbox(index)));
+
+const listKey = generateKeyPairSync('ed25519').privateKey;
+const acme = { id: 'acme-bank', key: generateKeyPairSync('ed25519').privateKey };
+const blue = { id: 'blue-wallet', key: generateKeyPairSync('ed25519').privateKey };
+
+const publicKeys = holderPublicKeys(dealings, size);
+const network: Network = {
+  version: 1,
+  threshold: size.threshold,
+  holders: publicKeys.map((publicKey, i) => ({ index: i + 1, publicKey })),
+  list: { publicKey: publicKeyText(listKey) },
+  members: [acme, blue].map(({ id, key }) => ({ id, publicKey: publicKeyText(key) })),
+};
+
+const servers: Server[] = [];
+const start = (server: Server) => new Promise<string>((resolve) => {
+  servers.push(server);
+  server.listen(0, 'localhost', () => resolve(`http://localhost:${(server.address() as AddressInfo).port}`));
+});
+const holderUrls = await Promise.all(holderKeys.map((key) =>
+  start(holderServer(network, key.index, createHolder(key, createQuota({ perDay: 10_000, burst: 1_000 }))))));
+const listUrl = await start(listServer(network, createListOperator({ network, key: listKey })));
