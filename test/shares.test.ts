@@ -58,3 +58,10 @@ test('missing, repeated or mismatched dealings are refused', async () => {
   await rejects('BAD_SHARE', () => combineShares(1, size, [a, b, dealShares(3, 1, 3)]));
   await rejects('BAD_SHARE', () => combineShares(1, size, [a, b, { ...c, commitments: [c.commitments[0]!, 'AAAA'] }]));
 });
+
+test('public keys can be recomputed from public data only', () => {
+  const dealings = deal();
+  const keys = [1, 2, 3].map((i) => combineShares(i, size, dealings.map((dealing) => dealingFor(dealing, i))));
+  const open = dealings.map(({ from, commitments }) => ({ from, commitments }));
+  assert.deepEqual(holderPublicKeys(open, size), keys.map(({ publicKey }) => publicKey));
+});
