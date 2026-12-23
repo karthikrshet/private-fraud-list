@@ -107,3 +107,17 @@ export function holderPublicKeys(dealings: ReadonlyArray<Pick<Dealing, 'from' | 
     dealings.reduce((sum, { commitments }) => sum.add(commitmentAt(commitments, i + 1)), Point.ZERO).toBytes(),
   ));
 }
+
+/** Any `threshold` correct answers give the same point. */
+export function combinePoints(answers: ReadonlyArray<{ index: number; point: Uint8Array }>): Uint8Array {
+  const total = answers.reduce((sum, { index, point }) => {
+    let weight = 1n;
+    for (const other of answers) {
+      if (other.index === index) continue;
+      const x = BigInt(other.index);
+      weight = Fn.mul(weight, Fn.mul(x, Fn.inv(Fn.sub(x, BigInt(index)))));
+    }
+    return sum.add(Point.fromBytes(point).multiply(weight));
+  }, Point.ZERO);
+  return total.toBytes();
+}
