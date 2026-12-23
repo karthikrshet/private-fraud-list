@@ -43,3 +43,19 @@ test('withdrawn and old reports disappear', async () => {
   await city.refresh();
   assert.equal((await city.check([clean]))[0]!.listed, false);
 });
+
+test('no identifier, reason or match ever leaves the company', async () => {
+  const { acme, city, seen } = testNetwork();
+  await acme.report(mule, details);
+  await city.refresh();
+  await city.check([mule]);
+  const traffic = JSON.stringify(seen);
+  const raw = 'GB82WEST12345698765432';
+  const { createHash } = await import('node:crypto');
+  for (const secret of [raw, 'money_mule', ...['hex', 'base64url'].map((format) => createHash('sha256').update(`iban:${raw}`).digest(format as 'hex'))]) {
+    assert.ok(!traffic.includes(secret), secret);
+  }
+  const lookups = seen.requests.flatMap(({ blinded }) => blinded);
+  assert.equal(new Set(lookups).size, 2, 'the report and the check use unrelated values');
+  assert.ok(!lookups.includes(seen.reports[0]!.tag));
+});
