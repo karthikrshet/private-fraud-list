@@ -21,3 +21,13 @@ test('the same digits at another bank are another account', () => {
   const list: Identifier[] = [base, { ...base, bank: '011401533' }, { ...base, country: 'CA' }, { kind: 'phone', value: '+1234567' }];
   assert.equal(new Set(list.map(canonical)).size, list.length);
 });
+
+test('invalid identifiers are refused instead of never matching', async () => {
+  const wrong: unknown[] = [
+    { kind: 'iban', value: 'GB82WEST12345698765431' }, { kind: 'iban', value: '1234' }, { kind: 'upi', value: 'a@b.com' },
+    { kind: 'email', value: 'a@localhost' }, { kind: 'phone', value: '4155550123' }, { kind: 'phone', value: '+0123456789' },
+    { kind: 'account', country: 'usa', bank: '021000021', value: '1234567' }, { kind: 'account', country: 'US', bank: '', value: '1234567' },
+    { kind: 'card', value: '4111111111111111' }, { kind: 'iban' }, null, undefined,
+  ];
+  for (const item of wrong) await rejects('INVALID_IDENTIFIER', () => canonical(item as Identifier));
+});
