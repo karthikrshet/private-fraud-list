@@ -1,0 +1,14 @@
+@font-face { font-family: Familjen; src: url(/fonts/familjen.woff2); font-weight: 400 700; }
+@font-face { font-family: DM Mono; src: url(/fonts/dm-mono.woff2); }
+
+:root {
+  --light: #f4d35e;
+  --ink: #241733;
+  --night: #241733;
+  --night-2: #35264a;
+  --haze: #b9abc9;
+  --white: #fffdf5;
+  --alert: #a01b3a;
+}
+* { box-sizing: border-box; margin: 0; }
+body { font: 400 18px/1.45 Familjen, system-ui, sans-serif; color: var(--ink); background: var(--light); }
