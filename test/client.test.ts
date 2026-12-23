@@ -90,3 +90,10 @@ test('a holder that lies is named and does not change the result', async () => {
   assert.equal((await client.check([mule]))[0]!.listed, true);
   assert.deepEqual(client.misbehavingHolders, [1]);
 });
+
+test('reports accept only known reasons and whole months', async () => {
+  const { acme } = testNetwork();
+  for (const bad of [{ reason: 'John Smith did it', month: '2026-12' }, { reason: 'other', month: '2026-12-23' }, { reason: 'other', month: '2026-13' }]) {
+    await rejects('INVALID_REQUEST', () => acme.report(mule, bad as never));
+  }
+});
