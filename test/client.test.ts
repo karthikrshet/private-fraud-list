@@ -30,3 +30,16 @@ test('one company cannot confirm its own report', async () => {
   assert.equal(result!.confirmed, false);
   assert.equal(result!.reports.length, 1);
 });
+
+test('withdrawn and old reports disappear', async () => {
+  const { acme, blue, city, clock } = testNetwork();
+  await acme.report(mule, details);
+  await blue.report(clean, details);
+  clock.now += 1;
+  await acme.withdraw(mule);
+  await city.refresh();
+  assert.deepEqual((await city.check([mule, clean])).map(({ listed }) => listed), [false, true]);
+  clock.now += 181 * 24 * HOUR;
+  await city.refresh();
+  assert.equal((await city.check([clean]))[0]!.listed, false);
+});
