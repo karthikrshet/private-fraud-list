@@ -78,3 +78,18 @@ node examples/local-network.ts
 ```
 
 The key is created together by all holders. No holder, and no setup computer, ever has the whole key, and every member can check with `holderPublicKeys` that the published keys belong together. The holders should be independent organisations: the privacy of the list depends on fewer than two of them working together against it.
+
+## What it withstands
+
+| Attack | Defence |
+| --- | --- |
+| A key holder answers with a wrong key | Its proof fails, it is named, and the others are used |
+| One key holder is offline or was hacked | Two of three still work, one alone learns nothing |
+| A member guesses all phone numbers | Every holder limits lookups per member, and batches count per item |
+| The operator invents a report | Every report is signed by the member who wrote it |
+| One company tries to confirm its own report | Different companies are counted, not reports |
+| A withdrawn report is sent again | Withdrawals are remembered |
+| An old list is served | Editions only go up, and lists expire |
+| A signed request is replayed or sent to another server | Requests carry a time, a nonce and the name of the server |
+
+Each row has at least one test in [test/](test).
