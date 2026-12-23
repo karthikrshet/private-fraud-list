@@ -17,3 +17,27 @@ async function readBody(request: IncomingMessage, limit = 16_384): Promise<strin
   }
   return Buffer.concat(chunks).toString('utf8');
 }
+
+const STATUS: Partial<Record<ErrorCode, number>> = { NOT_AUTHENTIC: 401, QUOTA_EXCEEDED: 429 };
+
+type Route = (member: string, body: string) => unknown;
+
+function serve(network: Network, audience: string, routes: Readonly<Record<string, Route>>): Server {
+  const check = createRequestCheck(network, audience);
+  return createServer(async (request, response) => {
+    const send = (status: number, body: unknown): void => {
+      response.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      response.end(JSON.stringify(body));
+    };
+    try {
+      const path = request.url ?? '';
+      const route = Object.hasOwn(routes, path) ? routes[path] : undefined;
+      if (!route || request.method !== 'POST') return send(404, { code: 'INVALID_REQUEST', message: 'Not found' });
+      const body = await readBody(request);
+      send(200, route(check(request.headers, path, body), body) ?? {});
+    } catch (error) {
+      if (error instanceof FraudListError) return send(STATUS[error.code] ?? 400, { code: error.code, message: error.message });
+      send(400, { code: 'INVALID_REQUEST', message: 'The request could not be read' });
+    }
+  });
+}
