@@ -62,3 +62,11 @@ test('old editions and stale lists are refused', async () => {
   await rejects('OLD_LIST', () => verifyList(first, network, { now, lastEdition: 2 }));
   await rejects('STALE_LIST', () => verifyList(second, network, { now: now + 49 * HOUR }));
 });
+
+test('a report opens only with the key of its identifier', async () => {
+  const { authors: [acme, blue], clock: { now } } = testNetwork();
+  const report = createReport(secret, details, acme!, now);
+  assert.deepEqual(openBox(report, secret.key), details);
+  await rejects('NOT_AUTHENTIC', () => openBox(report, new Uint8Array(32)));
+  await rejects('NOT_AUTHENTIC', () => openBox({ ...report, member: blue!.id }, secret.key));
+});
