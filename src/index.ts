@@ -7,3 +7,6 @@ export { createHolder, type Holder } from './holder.ts';
 export { createQuota, type Quota } from './quota.ts';
 export { createListOperator, verifyList, type FraudList, type ListOperator } from './list.ts';
 export { holderServer, listServer } from './server.ts';
+export { combineShares, dealingFor, dealShares, holderPublicKeys, type Dealing, type GroupSize, type HolderKey } from './shares.ts';
+export { checkNetwork, type Member, type Network } from './network.ts';
+export { publicKeyText } from './bytes.ts';
