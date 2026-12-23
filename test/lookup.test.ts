@@ -10,3 +10,12 @@ test('a holder cannot tell whether a question was asked before', () => {
   const requests = Array.from({ length: 50 }, () => toRequest(blindIdentifiers([iban])).blinded[0]);
   assert.equal(new Set(requests).size, 50);
 });
+
+test('different companies and holders derive the same entry', () => {
+  const { network, holders } = testNetwork();
+  const tagFrom = (pair: number[]) => {
+    const blinded = blindIdentifiers([iban]);
+    return unblind(blinded, pair.map((i) => holders[i]!.evaluate('acme-bank', toRequest(blinded))), network).secrets[0]!.tag;
+  };
+  assert.equal(new Set([[0, 1], [1, 2], [2, 0]].map(tagFrom)).size, 1);
+});
