@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>private-fraud-list demo</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <section class="you" aria-labelledby="you-title">
+      <h1 id="you-title">What you see</h1>
+      <p class="lead">You are City Pay. A customer wants to send money to this account.</p>
+      <form id="form">
+        <label for="text">IBAN, UPI address, phone or email</label>
+        <input id="text" autocomplete="off" spellcheck="false" value="GB82 WEST 1234 5698 7654 32">
+        <div class="actions">
+          <button class="primary" id="check">Check account</button>
+          <button type="button" id="report">Report it</button>
+          <button type="button" id="guess">Guess 10,000 phones</button>
+        </div>
+      </form>
+      <div id="result" role="status"></div>
+      <p class="try">Try <button type="button" data-text="GB82 WEST 1234 5698 7654 32">a reported IBAN</button>, <button type="button" data-text="quick.refund@okbank">a UPI address</button> or <button type="button" data-text="DE89 3704 0044 0532 0130 00">a clean IBAN</button></p>
+    </section>
+
+    <section class="others" aria-labelledby="others-title">
+      <h2 id="others-title">What everyone else sees</h2>
+      <ul id="holders"></ul>
+      <h3>List operator</h3>
+      <p>Holds tags and locked boxes. It is never asked about any of them.</p>
+      <ul id="operator"></ul>
+    </section>
+  </main>
+</body>
+</html>
