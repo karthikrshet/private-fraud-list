@@ -22,3 +22,13 @@ function iban(value: string): string {
   for (const digit of digits) remainder = (remainder * 10 + Number(digit)) % 97;
   return remainder === 1 ? text : invalid('The IBAN has wrong check digits');
 }
+
+function account(country: string, bank: string, value: string): string {
+  const clean = (text: string): string => text.replace(/[ -]/g, '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(country)) return invalid('country must be two upper case letters');
+  if (!/^[A-Z0-9]{3,15}$/.test(clean(bank))) return invalid('The bank code is not valid');
+  // Leading zeros are often dropped, so they must not make a difference.
+  const number = clean(value).replace(/^0+/, '');
+  if (!/^[A-Z0-9]{3,34}$/.test(number)) return invalid('The account number is not valid');
+  return `${country}/${clean(bank)}/${number}`;
+}
