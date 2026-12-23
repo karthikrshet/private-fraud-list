@@ -26,3 +26,12 @@ test('reports from outsiders or in a false name are refused', async () => {
   await rejects('NOT_AUTHENTIC', () => operator.add(createReport(secret, details, { id: 'acme-bank', key: outsider.key }, now)));
   await rejects('NOT_AUTHENTIC', () => operator.add({ ...createReport(secret, details, acme!, now), member: blue!.id }));
 });
+
+test('malformed and future reports are refused', async () => {
+  const { operator, authors: [acme], clock: { now } } = testNetwork();
+  const report = createReport(secret, details, acme!, now);
+  await rejects('INVALID_REQUEST', () => operator.add(createReport(secret, details, acme!, now + HOUR)));
+  for (const change of [{ tag: 'short' }, { at: NaN }, { action: 'delete' }, { box: 'AAAA' }, { action: 'withdraw' }]) {
+    await rejects('INVALID_REQUEST', () => operator.add({ ...report, ...change } as never));
+  }
+});
