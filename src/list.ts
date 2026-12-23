@@ -36,3 +36,38 @@ function checkReport(report: Report, network: Network, now: number): void {
     throw new FraudListError('NOT_AUTHENTIC', 'The report is not signed by this member');
   }
 }
+
+export function createListOperator(options: {
+  network: Network;
+  key: KeyObject;
+  /** Reports disappear after this many days unless they are repeated. */
+  keepDays?: number;
+  now?: () => number;
+}) {
+  const { network, key, keepDays = 180, now = Date.now } = options;
+  const latest = new Map<string, Report>();
+  let edition = 0;
+  return {
+    /** Withdrawals are remembered, so an old report cannot be sent again. */
+    add(report: Report): void {
+      checkReport(report, network, now());
+      const slot = `${report.tag}/${report.member}`;
+      const known = latest.get(slot);
+      if (known && known.at >= report.at) throw new FraudListError('INVALID_REQUEST', 'A newer report exists');
+      latest.set(slot, report);
+    },
+
+    publish(): FraudList {
+      const createdAt = now();
+      const oldest = createdAt - keepDays * 86_400_000;
+      const reports = [...latest.values()]
+        .filter(({ action, at }) => action === 'report' && at >= oldest)
+        // Sorted by random-looking tags, so the order says nothing about time.
+        .sort((a, b) => (`${a.tag}${a.member}` < `${b.tag}${b.member}` ? -1 : 1));
+      const list = { version: 1 as const, edition: ++edition, createdAt, reports };
+      return { ...list, signature: signBytes(listBytes(list), key) };
+    },
+  };
+}
+
+export type ListOperator = ReturnType<typeof createListOperator>;
