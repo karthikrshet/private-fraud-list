@@ -99,3 +99,11 @@ export function combineShares(index: number, size: GroupSize, dealings: readonly
   const secret = dealings.map((dealing) => readShare(dealing, index)).reduce((sum, share) => Fn.add(sum, share), 0n);
   return { index, secretKey: toText(Fn.toBytes(secret)), publicKey: toText(Point.BASE.multiply(secret).toBytes()) };
 }
+
+/** Members use this to check that the published holder keys belong together. */
+export function holderPublicKeys(dealings: ReadonlyArray<Pick<Dealing, 'from' | 'commitments'>>, size: GroupSize): string[] {
+  checkDealings(dealings, size);
+  return Array.from({ length: size.holders }, (_, i) => toText(
+    dealings.reduce((sum, { commitments }) => sum.add(commitmentAt(commitments, i + 1)), Point.ZERO).toBytes(),
+  ));
+}
