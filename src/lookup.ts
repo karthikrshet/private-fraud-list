@@ -72,3 +72,30 @@ function toSecret(output: Uint8Array): EntrySecret {
     new Uint8Array(hkdfSync('sha256', output, '', `private-fraud-list/${purpose}/v1`, length));
   return { tag: toText(derive('tag', 16)), key: derive('box', 32) };
 }
+
+export interface Unblinded {
+  readonly secrets: readonly EntrySecret[];
+  /** Holders whose answers failed the check. Worth investigating. */
+  readonly rejected: readonly number[];
+}
+
+export function unblind(blinded: Blinded, answers: readonly EvaluationAnswer[], network: Network): Unblinded {
+  const valid = new Map<number, Uint8Array[]>();
+  const rejected: number[] = [];
+  for (const answer of answers) {
+    if (valid.size === network.threshold || valid.has(answer?.index)) continue;
+    try {
+      valid.set(answer.index, readAnswer(blinded, answer, network));
+    } catch {
+      rejected.push(answer?.index);
+    }
+  }
+  if (valid.size < network.threshold) {
+    throw new FraudListError('NOT_ENOUGH_HOLDERS', `Needs ${network.threshold} valid answers, got ${valid.size}`);
+  }
+  const secrets = blinded.items.map(({ input, blind }, i) => {
+    const combined = combinePoints([...valid].map(([index, points]) => ({ index, point: points[i]! })));
+    return toSecret(oprf.finalize(input, blind, combined));
+  });
+  return { secrets, rejected };
+}
