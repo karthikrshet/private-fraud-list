@@ -18,3 +18,11 @@ test('a withdrawn report cannot be replayed', async () => {
   await rejects('INVALID_REQUEST', () => operator.add(report));
   assert.equal(operator.publish().reports.length, 0);
 });
+
+test('reports from outsiders or in a false name are refused', async () => {
+  const { operator, authors: [acme, blue], clock: { now } } = testNetwork();
+  const outsider = { id: 'mallory', key: generateKeyPairSync('ed25519').privateKey };
+  await rejects('NOT_AUTHENTIC', () => operator.add(createReport(secret, details, outsider, now)));
+  await rejects('NOT_AUTHENTIC', () => operator.add(createReport(secret, details, { id: 'acme-bank', key: outsider.key }, now)));
+  await rejects('NOT_AUTHENTIC', () => operator.add({ ...createReport(secret, details, acme!, now), member: blue!.id }));
+});
