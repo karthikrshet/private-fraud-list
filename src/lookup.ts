@@ -58,3 +58,17 @@ function readAnswer({ items }: Blinded, answer: EvaluationAnswer, network: Netwo
   );
   return evaluated;
 }
+
+/** Known only to someone who knows the identifier and asked the holders. */
+export interface EntrySecret {
+  /** Where the entry is in the list. */
+  readonly tag: string;
+  /** Opens the reports of this entry. */
+  readonly key: Uint8Array;
+}
+
+function toSecret(output: Uint8Array): EntrySecret {
+  const derive = (purpose: string, length: number): Uint8Array =>
+    new Uint8Array(hkdfSync('sha256', output, '', `private-fraud-list/${purpose}/v1`, length));
+  return { tag: toText(derive('tag', 16)), key: derive('box', 32) };
+}
