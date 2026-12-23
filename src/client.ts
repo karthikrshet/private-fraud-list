@@ -28,3 +28,15 @@ export interface ClientOptions {
   minReports?: number;
   now?: () => number;
 }
+
+async function lookUp(identifiers: readonly Identifier[], network: Network, transport: Transport): Promise<Unblinded> {
+  const blinded = blindIdentifiers(identifiers);
+  const request = toRequest(blinded);
+  const settled = await Promise.allSettled(network.holders.map(({ index }) => transport.evaluate(index, request)));
+  const answers = settled.filter((result) => result.status === 'fulfilled').map(({ value }) => value);
+  // "Quota used up" helps more than "not enough answers".
+  const overQuota = settled.find((result) =>
+    result.status === 'rejected' && result.reason instanceof FraudListError && result.reason.code === 'QUOTA_EXCEEDED');
+  if (answers.length < network.threshold && overQuota?.status === 'rejected') throw overQuota.reason;
+  return unblind(blinded, answers, network);
+}
