@@ -53,3 +53,19 @@ export function openBox(report: Report, key: Uint8Array): ReportDetails {
     throw new FraudListError('NOT_AUTHENTIC', 'A report could not be opened');
   }
 }
+
+export interface Author {
+  readonly id: string;
+  readonly key: KeyObject;
+}
+
+export function createReport(secret: EntrySecret, details: ReportDetails, author: Author, at = Date.now()): Report {
+  const body = { tag: secret.tag, member: author.id, at, action: 'report' as const, box: closeBox(details, secret, author.id) };
+  return { ...body, signature: signBytes(signedBytes(body), author.key) };
+}
+
+/** Take a report back, for example after a dispute. */
+export function createWithdrawal(secret: Pick<EntrySecret, 'tag'>, author: Author, at = Date.now()): Report {
+  const body = { tag: secret.tag, member: author.id, at, action: 'withdraw' as const, box: '' };
+  return { ...body, signature: signBytes(signedBytes(body), author.key) };
+}
