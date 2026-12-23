@@ -23,3 +23,16 @@ export function fromText(text: unknown, length: number): Uint8Array {
   }
   return new Uint8Array(bytes);
 }
+
+export const signBytes = (data: Uint8Array, key: KeyObject): string => sign(null, data, key).toString('base64url');
+
+export function isSigned(data: Uint8Array, signature: unknown, publicKey: string): boolean {
+  if (typeof signature !== 'string') return false;
+  const key = createPublicKey({ format: 'jwk', key: { kty: 'OKP', crv: 'Ed25519', x: publicKey } });
+  return verify(null, data, key, Buffer.from(signature, 'base64url'));
+}
+
+export function publicKeyText(key: KeyObject): string {
+  const publicKey = key.type === 'private' ? createPublicKey(key) : key;
+  return publicKey.export({ format: 'jwk' }).x!;
+}
