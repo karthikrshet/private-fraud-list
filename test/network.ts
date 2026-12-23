@@ -51,3 +51,10 @@ export function testNetwork({ perDay = 100_000, burst = 1_000 } = {}) {
   return { network, keys, listKey, authors, holders, operator, clock, seen, transportFor, acme, blue, city };
 }
 type Client = ReturnType<typeof createClient>;
+
+export async function rejects(code: ErrorCode, action: () => unknown): Promise<void> {
+  await assert.rejects(async () => action(), (error: { code?: string; message?: string }) => {
+    assert.equal(error.code, code, error.message);
+    return true;
+  });
+}
