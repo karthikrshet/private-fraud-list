@@ -38,3 +38,9 @@ test('the result equals RFC 9497 with one undivided key', () => {
     voprf.finalize(input, blind, single.evaluated, blinded, publicKey, single.proof),
   );
 });
+
+test('one share alone gives a wrong result', () => {
+  const base = Point.BASE.multiply(7n);
+  const answers = createKeys().map(({ index, secretKey }) => ({ index, point: base.multiply(Fn.fromBytes(read(secretKey))).toBytes() }));
+  assert.notDeepEqual(combinePoints(answers.slice(0, 1)), combinePoints(answers.slice(0, 2)));
+});
