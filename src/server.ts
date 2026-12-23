@@ -41,3 +41,9 @@ function serve(network: Network, audience: string, routes: Readonly<Record<strin
     }
   });
 }
+
+export function holderServer(network: Network, index: number, holder: Holder): Server {
+  return serve(network, `holder-${index}`, {
+    '/evaluate': (member, body) => holder.evaluate(member, JSON.parse(body) as EvaluationRequest),
+  });
+}
