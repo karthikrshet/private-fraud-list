@@ -36,3 +36,17 @@ const start = (server: Server) => new Promise<string>((resolve) => {
 const holderUrls = await Promise.all(holderKeys.map((key) =>
   start(holderServer(network, key.index, createHolder(key, createQuota({ perDay: 10_000, burst: 1_000 }))))));
 const listUrl = await start(listServer(network, createListOperator({ network, key: listKey })));
+
+const live: Network = {
+  ...network,
+  holders: network.holders.map((holder, i) => ({ ...holder, url: holderUrls[i]! })),
+  list: { ...network.list, url: listUrl },
+};
+const connect = (author: typeof acme) =>
+  createClient({ network: live, author, transport: httpTransport(live, author), minReports: 1 });
+
+await connect(acme).report({ kind: 'iban', value: 'GB82 WEST 1234 5698 7654 32' }, { reason: 'money_mule', month: '2026-12' });
+const [result] = await connect(blue).check([{ kind: 'iban', value: 'GB82WEST12345698765432' }]);
+console.log(result);
+
+for (const server of servers) server.close();
