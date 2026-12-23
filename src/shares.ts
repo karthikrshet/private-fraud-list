@@ -87,3 +87,15 @@ function checkDealings(dealings: ReadonlyArray<Pick<Dealing, 'from' | 'commitmen
     throw new FraudListError('BAD_SHARE', 'A dealing was made for another threshold');
   }
 }
+
+export interface HolderKey {
+  readonly index: number;
+  readonly secretKey: string;
+  readonly publicKey: string;
+}
+
+export function combineShares(index: number, size: GroupSize, dealings: readonly Dealing[]): HolderKey {
+  checkDealings(dealings, size);
+  const secret = dealings.map((dealing) => readShare(dealing, index)).reduce((sum, share) => Fn.add(sum, share), 0n);
+  return { index, secretKey: toText(Fn.toBytes(secret)), publicKey: toText(Point.BASE.multiply(secret).toBytes()) };
+}
