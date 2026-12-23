@@ -38,3 +38,13 @@ button:disabled { opacity: 0.55; cursor: default; }
 #result strong { display: block; font-size: 30px; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 6px; }
 #result .warn { color: var(--alert); }
 .try button { background: none; border: 0; padding: 0; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+
+.others ul { list-style: none; padding: 0; }
+#holders { display: grid; gap: 12px; margin-top: 18px; }
+#holders li { background: var(--night-2); border-radius: 4px; padding: 13px 16px 14px; }
+#holders header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+#holders select { font: inherit; font-weight: 400; font-size: 16px; color: var(--white); background: var(--night); border: 1px solid var(--haze); border-radius: 4px; padding: 4px 6px; }
+code { display: block; font: 400 15.5px/1.5 "DM Mono", ui-monospace, monospace; color: var(--light); overflow-wrap: anywhere; min-height: 24px; }
+.others p { color: var(--haze); font-size: 16px; }
+#operator { margin-top: 8px; }
+#operator li { display: flex; justify-content: space-between; gap: 16px; font-size: 16px; padding: 4px 0; border-top: 1px solid var(--night-2); }
