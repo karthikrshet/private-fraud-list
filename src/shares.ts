@@ -73,3 +73,17 @@ function readShare(dealing: Dealing, index: number): bigint {
 export function dealingFor(dealing: Dealing, index: number): Dealing {
   return { ...dealing, shares: { [index]: dealing.shares[index]! } };
 }
+
+export interface GroupSize {
+  readonly threshold: number;
+  readonly holders: number;
+}
+
+function checkDealings(dealings: ReadonlyArray<Pick<Dealing, 'from' | 'commitments'>>, { threshold, holders }: GroupSize): void {
+  const senders = new Set(dealings.map(({ from }) => from));
+  const complete = dealings.length === holders && Array.from({ length: holders }, (_, i) => i + 1).every((i) => senders.has(i));
+  if (!complete) throw new FraudListError('BAD_SHARE', 'Expected one dealing from every holder');
+  if (dealings.some(({ commitments }) => commitments.length !== threshold)) {
+    throw new FraudListError('BAD_SHARE', 'A dealing was made for another threshold');
+  }
+}
