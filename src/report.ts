@@ -28,3 +28,14 @@ const signedBytes = (report: Omit<Report, 'signature'>): Buffer =>
   encodeFields('report', [report.tag, report.member, String(report.at), report.action, report.box]);
 
 const context = (tag: string, member: string): Buffer => encodeFields('box', [tag, member]);
+
+function closeBox(details: ReportDetails, { tag, key }: EntrySecret, member: string): string {
+  if (!REASONS.includes(details.reason) || !/^20\d{2}-(0[1-9]|1[0-2])$/.test(details.month)) {
+    throw new FraudListError('INVALID_REQUEST', 'The report needs a known reason and a month like 2026-12');
+  }
+  const plain = Buffer.alloc(BOX_SIZE, ' ');
+  plain.write(JSON.stringify([details.reason, details.month]));
+  const nonce = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', key, nonce).setAAD(context(tag, member));
+  return toText(Buffer.concat([nonce, cipher.update(plain), cipher.final(), cipher.getAuthTag()]));
+}
