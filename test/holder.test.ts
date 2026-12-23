@@ -28,3 +28,9 @@ test('guessing stops at the quota and resumes slowly', async () => {
   ask('guesser', 2);
   await rejects('QUOTA_EXCEEDED', () => ask('guesser', 1));
 });
+
+test('a batch costs one lookup per item', async () => {
+  const limited = createHolder(key, createQuota({ perDay: 1, burst: 5 }));
+  await rejects('QUOTA_EXCEEDED', () => limited.evaluate('a', toRequest(blindIdentifiers([1, 2, 3, 4, 5, 6].map(phone)))));
+  assert.equal(limited.evaluate('a', toRequest(blindIdentifiers([1, 2, 3, 4, 5].map(phone)))).evaluated.length, 5);
+});
