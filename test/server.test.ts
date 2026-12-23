@@ -39,3 +39,17 @@ test('unsigned requests and unknown paths are refused', async () => {
   assert.equal(await post(`${holder!.url}/evaluate`, headers, '{'), 400);
   assert.equal(await post(`${holder!.url}/evaluate`, headers, 'x'.repeat(20_000)), 400);
 });
+
+test('requests cannot be replayed, redirected, changed or delayed', async () => {
+  let now = Date.now();
+  const check = createRequestCheck(base.network, 'holder-1', () => now);
+  const headers = signRequest(base.authors[0]!, 'holder-1', '/evaluate', 'body', now);
+  await rejects('NOT_AUTHENTIC', () => check(headers, '/evaluate', 'other'));
+  await rejects('NOT_AUTHENTIC', () => check(headers, '/other', 'body'));
+  await rejects('NOT_AUTHENTIC', () => check({ ...headers, 'x-member': 'blue-wallet' }, '/evaluate', 'body'));
+  await rejects('NOT_AUTHENTIC', () => createRequestCheck(base.network, 'holder-2', () => now)(headers, '/evaluate', 'body'));
+  assert.equal(check(headers, '/evaluate', 'body'), 'acme-bank');
+  await rejects('NOT_AUTHENTIC', () => check(headers, '/evaluate', 'body'));
+  now += 61_000;
+  await rejects('NOT_AUTHENTIC', () => check(signRequest(base.authors[0]!, 'holder-1', '/evaluate', 'body', now - 61_000), '/evaluate', 'body'));
+});
