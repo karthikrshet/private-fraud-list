@@ -71,3 +71,22 @@ export function createListOperator(options: {
 }
 
 export type ListOperator = ReturnType<typeof createListOperator>;
+
+export interface ListCheck {
+  /** Highest edition seen before. Older ones are refused. */
+  lastEdition?: number;
+  maxAgeMs?: number;
+  now?: number;
+}
+
+/** The operator cannot invent reports: every one needs its member's signature. */
+export function verifyList(list: FraudList, network: Network, check: ListCheck = {}): FraudList {
+  const { lastEdition = 0, maxAgeMs = 48 * 3_600_000, now = Date.now() } = check;
+  if (list?.version !== 1 || !Array.isArray(list.reports) || !isSigned(listBytes(list), list.signature, network.list.publicKey)) {
+    throw new FraudListError('NOT_AUTHENTIC', 'The list is not signed by its operator');
+  }
+  if (list.edition < lastEdition) throw new FraudListError('OLD_LIST', `Edition ${list.edition} is older than ${lastEdition}`);
+  if (now - list.createdAt > maxAgeMs) throw new FraudListError('STALE_LIST', 'The list is too old, download it again');
+  for (const report of list.reports) checkReport(report, network, now);
+  return list;
+}
