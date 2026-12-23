@@ -21,3 +21,18 @@ const listBytes = (list: Omit<FraudList, 'signature'>): Buffer => encodeFields('
   String(list.edition), String(list.createdAt), String(list.reports.length),
   sha256(encodeFields('reports', list.reports.map(({ signature }) => signature))),
 ]);
+
+const FUTURE = 5 * 60_000;
+
+function checkReport(report: Report, network: Network, now: number): void {
+  fromText(report?.tag, 16);
+  if (!Number.isSafeInteger(report.at) || report.at > now + FUTURE) {
+    throw new FraudListError('INVALID_REQUEST', 'The report is dated in the future');
+  }
+  if (report.action === 'report' ? report.box?.length !== 123 : report.action !== 'withdraw' || report.box !== '') {
+    throw new FraudListError('INVALID_REQUEST', 'The report has the wrong shape');
+  }
+  if (!isGenuine(report, findMember(network, report.member).publicKey)) {
+    throw new FraudListError('NOT_AUTHENTIC', 'The report is not signed by this member');
+  }
+}
