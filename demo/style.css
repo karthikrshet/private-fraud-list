@@ -12,3 +12,10 @@
 }
 * { box-sizing: border-box; margin: 0; }
 body { font: 400 18px/1.45 Familjen, system-ui, sans-serif; color: var(--ink); background: var(--light); }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; }
+section { padding: 48px 56px; }
+.others { background: var(--night); color: var(--white); }
+h1, h2 { font-size: 38px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; margin-bottom: 12px; }
+h3 { font-size: 19px; font-weight: 700; margin-top: 24px; }
+.lead { max-width: 40ch; margin-bottom: 26px; }
