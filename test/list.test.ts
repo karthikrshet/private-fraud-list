@@ -81,3 +81,25 @@ test('all reports have the same size and are sorted by tag', () => {
   assert.equal(new Set(reports.map(({ box }) => box.length)).size, 1);
   assert.deepEqual(reports.map(({ tag }) => tag), reports.map(({ tag }) => tag).sort());
 });
+
+test('two genuine reports of one company do not count as two companies', async () => {
+  const net = testNetwork();
+  const { network, listKey, authors: [acme], clock, acme: client, seen } = net;
+  const mule = { kind: 'iban', value: 'GB82WEST12345698765432' } as const;
+  await client.report(mule, details);
+  clock.now += 1;
+  await client.report(mule, details);
+  const reports = seen.reports;
+  assert.equal(new Set(reports.map(({ member }) => member)).size, 1);
+  const body = { version: 1 as const, edition: 50, createdAt: clock.now, reports };
+  const signature = signBytes(encodeFields('list', [
+    '50', String(clock.now), '2', sha256(encodeFields('reports', reports.map((report) => report.signature))),
+  ]), listKey);
+  const forged = createClient({
+    network, author: acme!, now: () => clock.now,
+    transport: { ...net.transportFor('acme-bank'), download: async () => ({ ...body, signature }) },
+  });
+  const [result] = await forged.check([mule]);
+  assert.equal(result!.reports.length, 2);
+  assert.equal(result!.confirmed, false);
+});
