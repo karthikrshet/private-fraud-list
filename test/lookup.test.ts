@@ -19,3 +19,14 @@ test('different companies and holders derive the same entry', () => {
   };
   assert.equal(new Set([[0, 1], [1, 2], [2, 0]].map(tagFrom)).size, 1);
 });
+
+test('a holder that uses another key is caught and skipped', () => {
+  const { network, holders } = testNetwork();
+  const { holders: strangers } = testNetwork();
+  const blinded = blindIdentifiers([iban]);
+  const ask = (holder: (typeof holders)[0]) => holder.evaluate('acme-bank', toRequest(blinded));
+  const honest = unblind(blinded, [ask(holders[1]!), ask(holders[2]!)], network);
+  const mixed = unblind(blinded, [ask(strangers[0]!), ask(holders[1]!), ask(holders[2]!)], network);
+  assert.deepEqual(mixed.rejected, [1]);
+  assert.equal(mixed.secrets[0]!.tag, honest.secrets[0]!.tag);
+});
