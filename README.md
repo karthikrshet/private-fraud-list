@@ -19,3 +19,13 @@ Works with IBANs, national account numbers, UPI addresses, phone numbers and ema
 A fraudster who is blocked by one company moves on to the next. Companies could stop this by comparing notes, but a shared list of bank accounts is a privacy problem, and asking "is this account on your list?" reveals who your customers pay.
 
 Hashing the accounts does not help. There are few enough phone and account numbers that anyone can hash all of them and look up the results.
+
+## How it works
+
+![The account is blinded, two of three key holders answer, and the match happens on your own computer](docs/images/how-it-works.png)
+
+1. **Blind.** Your computer turns the account into a point on a curve and multiplies it with a random number. The result is random and different each time.
+2. **Ask.** Three independent key holders each apply their part of a secret key and prove that they did it correctly. Any two answers are enough.
+3. **Match.** Your computer removes the random number, gets a tag and a key, finds the tag in the list you already downloaded, and opens the report.
+
+Reporting works the same way, so the operator stores tags and locked boxes and cannot read either.
