@@ -24,3 +24,7 @@ The network key `k` is the sum of all `f_i(0)`. It never exists in one place. Th
 - `key = HKDF-SHA256(y, "private-fraud-list/box/v1")`, 32 bytes
 
 A report holds the tag, the member, the time, the action and a box. The box is AES-256-GCM over a reason and a month, padded to 64 bytes, with tag and member as associated data. The member signs everything with Ed25519.
+
+## Lists
+
+The operator keeps the newest report or withdrawal per tag and member. It publishes all active reports, sorted by tag, with an edition number and a time, signed with Ed25519. Members refuse older editions, lists older than 48 hours, and lists with a report that its member did not sign.
