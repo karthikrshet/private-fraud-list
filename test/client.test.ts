@@ -97,3 +97,9 @@ test('reports accept only known reasons and whole months', async () => {
     await rejects('INVALID_REQUEST', () => acme.report(mule, bad as never));
   }
 });
+
+test('a member learns that its quota is used up', async () => {
+  const { acme } = testNetwork({ perDay: 1, burst: 2 });
+  await acme.check([mule, clean]);
+  await rejects('QUOTA_EXCEEDED', () => acme.check([mule]));
+});
