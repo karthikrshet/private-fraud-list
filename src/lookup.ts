@@ -1,0 +1,32 @@
+import { ristretto255_oprf } from '@noble/curves/ed25519.js';
+import { hkdfSync } from 'node:crypto';
+import { fromText, toText } from './bytes.ts';
+import { FraudListError } from './errors.ts';
+import { canonical, type Identifier } from './identifiers.ts';
+import type { Network } from './network.ts';
+import { combinePoints } from './shares.ts';
+
+const { oprf, voprf } = ristretto255_oprf;
+export const MAX_BATCH = 100;
+
+/** Stays inside the company. `blinded` is the only part that is sent. */
+export interface Blinded {
+  readonly items: ReadonlyArray<{ readonly input: Uint8Array; readonly blind: Uint8Array; readonly blinded: Uint8Array }>;
+}
+
+/**
+ * Each identifier becomes a curve point multiplied by a fresh random number.
+ * The result is random: it says nothing about the identifier, not even
+ * whether the same one was asked before.
+ */
+export function blindIdentifiers(identifiers: readonly Identifier[]): Blinded {
+  if (identifiers.length < 1 || identifiers.length > MAX_BATCH) {
+    throw new FraudListError('INVALID_REQUEST', `Look up between 1 and ${MAX_BATCH} identifiers at a time`);
+  }
+  return {
+    items: identifiers.map((identifier) => {
+      const input = new TextEncoder().encode(canonical(identifier));
+      return { input, ...voprf.blind(input) };
+    }),
+  };
+}
