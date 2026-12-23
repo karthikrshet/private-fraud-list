@@ -48,3 +48,9 @@ code { display: block; font: 400 15.5px/1.5 "DM Mono", ui-monospace, monospace; 
 .others p { color: var(--haze); font-size: 16px; }
 #operator { margin-top: 8px; }
 #operator li { display: flex; justify-content: space-between; gap: 16px; font-size: 16px; padding: 4px 0; border-top: 1px solid var(--night-2); }
+
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  section { padding: 28px 18px; }
+  h1, h2 { font-size: 31px; }
+}
